@@ -2,9 +2,9 @@ name: Ashen Meridian QA Suite
 
 on:
   push:
-    branches: [ main, qa-revision ]
+    branches: [ main, qa-revision, stable-v26-qa-pass ]
   pull_request:
-    branches: [ main, qa-revision ]
+    branches: [ main, qa-revision, stable-v26-qa-pass ]
   workflow_dispatch:
     inputs:
       target_url:
