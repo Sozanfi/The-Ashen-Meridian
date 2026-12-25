@@ -1,0 +1,18 @@
+{
+  "name": "ashen-meridian",
+  "version": "26.1.1",
+  "private": true,
+  "description": "Ashen Meridian \u2014 Complete 2.5D Dark-Fantasy RPG & Stabilised Playwright QA Suite",
+  "scripts": {
+    "test:qa": "playwright test",
+    "test:smoke": "playwright test tests/smoke.spec.js",
+    "test:gameplay": "playwright test tests/gameplay",
+    "test:a11y": "playwright test tests/accessibility",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "http-server": "^14.1.1"
+  }
+}
