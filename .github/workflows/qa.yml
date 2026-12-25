@@ -1,1 +1,78 @@
+name: Ashen Meridian QA Suite
 
+on:
+  push:
+    branches: [ main, qa-revision ]
+  pull_request:
+    branches: [ main, qa-revision ]
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Optional live URL to test (leave blank to test local index.html)'
+        required: false
+        default: ''
+
+jobs:
+  smoke-and-a11y:
+    name: Smoke & Accessibility QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Smoke & Accessibility Tests
+        env:
+          TARGET_URL: ${{ github.event.inputs.target_url || 'http://127.0.0.1:4173' }}
+        run: npx playwright test tests/smoke.spec.js tests/accessibility
+      - name: Upload Smoke/A11y Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-a11y-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  gameplay-qa:
+    name: Gameplay QA (Stages 2-5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Gameplay Tests (Stages 2, 3, 4, 5)
+        env:
+          TARGET_URL: ${{ github.event.inputs.target_url || 'http://127.0.0.1:4173' }}
+        run: npx playwright test tests/gameplay
+      - name: Upload Gameplay QA Report & Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gameplay-qa-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
